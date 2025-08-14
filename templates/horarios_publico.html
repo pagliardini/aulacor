@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+
+{% block title %}Horarios de Aulas - Universidad{% endblock %}
+
+{% block content %}
+<div class="container-fluid p-0">
+    <div class="header-section text-center py-4">
+        <h1 class="display-4 text-white fw-bold">HORARIOS DE AULAS</h1>
+        <p class="lead text-white" id="fecha-actual"></p>
+        <p class="text-white" id="hora-actual"></p>
+    </div>
+    
+    <div class="main-content">
+        <div class="horarios-scroll-container">
+            <div id="horarios-container" class="auto-scroll">
+                <!-- Los horarios se cargarán aquí dinámicamente -->
+            </div>
+        </div>
+        
+        <div id="no-horarios" class="text-center mt-5" style="display: none;">
+            <div class="alert alert-info">
+                <h4><i class="fas fa-info-circle"></i> Sin horarios programados</h4>
+                <p>No hay clases programadas para el día de hoy.</p>
+            </div>
+        </div>
+        
+        <div id="loading" class="text-center mt-5">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Cargando...</span>
+            </div>
+            <p class="mt-2">Cargando horarios...</p>
+        </div>
+    </div>
+</div>
+
+<script>
+function cargarHorarios() {
+    fetch('/api/horarios')
+        .then(response => response.json())
+        .then(horarios => {
+            document.getElementById('loading').style.display = 'none';
+            const container = document.getElementById('horarios-container');
+            container.innerHTML = '';
+            
+            if (horarios.length === 0) {
+                document.getElementById('no-horarios').style.display = 'block';
+                return;
+            }
+            
+            horarios.forEach(function(horario) {
+                const cardHTML = `
+                    <div class="horario-card ${horario.clase_estado}">
+                        <div class="horario-header">
+                            <div class="horario-time">
+                                ${horario.hora_inicio} - ${horario.hora_fin}
+                            </div>
+                            <div class="horario-status">${horario.estado}</div>
+                        </div>
+                        <div class="horario-body">
+                            <div class="curso-info">
+                                <div class="curso-numero">${horario.curso}</div>
+                            </div>
+                            <div class="materia-info">
+                                <div class="materia-nombre">${horario.materia}</div>
+                            </div>
+                            <div class="docente-info">
+                                Docente: ${horario.docente}
+                            </div>
+                            <div class="aula-info">
+                                Edificio: <strong>${horario.edificio}</strong><br>
+                                Espacio: <strong>${horario.aula}</strong>
+                            </div>
+                            <div class="catedra-info">
+                                <span class="catedra">${horario.catedra}</span>
+                                <span class="comision">${horario.comision}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHTML;
+            });
+            
+            // Activar scroll automático si hay contenido suficiente
+            activarScrollAutomatico();
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            document.getElementById('loading').style.display = 'none';
+            document.getElementById('horarios-container').innerHTML = `
+                <div class="horario-card" style="background: #dc3545;">
+                    <div class="horario-header">
+                        <div class="horario-time">Error</div>
+                        <div class="horario-status">SISTEMA</div>
+                    </div>
+                    <div class="horario-body" style="text-align: center;">
+                        <div style="grid-column: 1 / -1;">
+                            <h4><i class="fas fa-exclamation-triangle"></i> Error de Conexión</h4>
+                            <p>No se pudieron cargar los horarios. Reintentando automáticamente...</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+}
+
+function activarScrollAutomatico() {
+    const container = document.querySelector('.horarios-scroll-container');
+    const content = document.getElementById('horarios-container');
+    
+    // Solo activar scroll si el contenido es más alto que el contenedor
+    if (content.scrollHeight > container.clientHeight) {
+        content.classList.add('auto-scroll');
+        
+        // Duplicar el contenido para scroll infinito suave
+        const clone = content.cloneNode(true);
+        clone.classList.remove('auto-scroll');
+        clone.style.marginTop = '2rem';
+        container.appendChild(clone);
+    } else {
+        content.classList.remove('auto-scroll');
+    }
+}
+
+function actualizarFechaHora() {
+    const ahora = new Date();
+    const opciones = { 
+        weekday: 'long', 
+        year: 'numeric', 
+        month: 'long', 
+        day: 'numeric' 
+    };
+    const fecha = ahora.toLocaleDateString('es-ES', opciones);
+    const hora = ahora.toLocaleTimeString('es-ES', { 
+        hour: '2-digit', 
+        minute: '2-digit', 
+        second: '2-digit' 
+    });
+    
+    document.getElementById('fecha-actual').textContent = fecha.charAt(0).toUpperCase() + fecha.slice(1);
+    document.getElementById('hora-actual').textContent = hora;
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    // Cargar horarios al inicio
+    cargarHorarios();
+    
+    // Actualizar fecha y hora
+    actualizarFechaHora();
+    setInterval(actualizarFechaHora, 1000);
+    
+    // Recargar horarios cada 30 segundos para actualizar estados
+    setInterval(cargarHorarios, 30000);
+});
+</script>
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Dashboard - Panel de Administración{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-tachometer-alt"></i> Dashboard</h1>
+    <div class="text-muted">
+        Bienvenido, {{ current_user.username }}
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-number">{{ total_horarios }}</div>
+            <div class="stats-label">Horarios Activos</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-number">{{ total_materias }}</div>
+            <div class="stats-label">Materias</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-number">{{ total_docentes }}</div>
+            <div class="stats-label">Docentes</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="stats-card">
+            <div class="stats-number">{{ total_aulas }}</div>
+            <div class="stats-label">Aulas</div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="form-container">
+            <h4><i class="fas fa-chart-line"></i> Acciones Rápidas</h4>
+            <p class="text-muted">Gestiona el sistema de horarios universitarios</p>
+            
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <a href="{{ url_for('nuevo_horario') }}" class="btn btn-primary w-100">
+                        <i class="fas fa-plus"></i> Nuevo Horario
+                    </a>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <a href="{{ url_for('nueva_materia') }}" class="btn btn-success w-100">
+                        <i class="fas fa-book"></i> Nueva Materia
+                    </a>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <a href="{{ url_for('nuevo_docente') }}" class="btn btn-info w-100">
+                        <i class="fas fa-user-plus"></i> Nuevo Docente
+                    </a>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <a href="{{ url_for('nueva_aula') }}" class="btn btn-warning w-100">
+                        <i class="fas fa-door-open"></i> Nueva Aula
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="form-container">
+            <h4><i class="fas fa-info-circle"></i> Información del Sistema</h4>
+            <div class="mt-3">
+                <p><strong>Versión:</strong> 1.0.0</p>
+                <p><strong>Base de datos:</strong> SQLite</p>
+                <p><strong>Framework:</strong> Flask</p>
+                <p><strong>Última actualización:</strong> Hoy</p>
+            </div>
+            
+            <hr>
+            
+            <div class="d-grid gap-2">
+                <a href="{{ url_for('index') }}" target="_blank" class="btn btn-outline-primary">
+                    <i class="fas fa-external-link-alt"></i> Ver Pantalla Pública
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

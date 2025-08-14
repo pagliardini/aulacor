@@ -1,0 +1,61 @@
+{% extends "admin/base_admin.html" %}
+
+{% block title %}Gestión de Materias{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="fas fa-book"></i> Gestión de Materias</h1>
+    <a href="{{ url_for('nueva_materia') }}" class="btn btn-primary">
+        <i class="fas fa-plus"></i> Nueva Materia
+    </a>
+</div>
+
+<div class="table-container">
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Código</th>
+                    <th>Nombre</th>
+                    <th>Curso</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for materia in materias %}
+                <tr>
+                    <td>{{ materia.id }}</td>
+                    <td>{{ materia.codigo or '-' }}</td>
+                    <td>{{ materia.nombre }}</td>
+                    <td>{{ materia.curso }}</td>
+                    <td>
+                        <a href="#" class="btn btn-sm btn-outline-primary">
+                            <i class="fas fa-edit"></i>
+                        </a>
+                        <button class="btn btn-sm btn-outline-danger" onclick="confirmarEliminacion('{{ materia.id }}')">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">
+                        No hay materias registradas. <a href="{{ url_for('nueva_materia') }}">Crear la primera materia</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+function confirmarEliminacion(id) {
+    if (confirm('¿Está seguro que desea eliminar esta materia? Esta acción no se puede deshacer.')) {
+        // Aquí iría la lógica para eliminar
+        alert('Funcionalidad de eliminación por implementar');
+    }
+}
+</script>
+{% endblock %}
